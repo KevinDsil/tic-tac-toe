@@ -9,6 +9,7 @@ RUN npm run build
 
 FROM node:22-alpine
 WORKDIR /app
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY server.js index.html style.css ./
 COPY --from=build /app/dist ./dist
 ENV PORT=3000
