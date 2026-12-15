@@ -52,3 +52,27 @@ jobs:
           IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
           docker build -t "$IMAGE:latest" -t "$IMAGE:${{ github.sha }}" .
           docker push --all-tags "$IMAGE"
+
+  verify-published:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+    steps:
+      - name: Log in to GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Pull published image
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
+          docker pull "$IMAGE:${{ github.sha }}"
+          echo "IMAGE=$IMAGE" >> "$GITHUB_ENV"
+      - name: Run and check it
+        run: |
+          docker run -d --init --name app -p 9099:3000 "$IMAGE:${{ github.sha }}"
+          sleep 3
+          curl --fail --silent http://localhost:9099/ | grep -q "Tic tac toe"
+          curl --fail --silent --head http://localhost:9099/dist/main.js
+          curl --fail --silent --head http://localhost:9099/dist/game.js
+      - name: Show logs on failure
+        if: failure()
+        run: docker logs app
