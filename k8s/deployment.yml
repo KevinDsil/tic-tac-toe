@@ -17,7 +17,7 @@ spec:
         runAsUser: 1000
       containers:
         - name: tic-tac-toe
-          image: ghcr.io/kevindsil/tic-tac-toe:latest
+          image: ghcr.io/kevindsil/tic-tac-toe:9785b0bf941446fea095f17727536db845fad5ab
           ports:
             - containerPort: 3000
           readinessProbe:
