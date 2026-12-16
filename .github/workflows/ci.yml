@@ -91,3 +91,19 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: 1
+
+  update-manifest:
+    needs: verify-published
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Point deployment at the new image
+        run: |
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}
+          sed -i "s|image: .*|image: $IMAGE:${{ github.sha }}|" k8s/deployment.yaml
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git commit -am "Deploy ${{ github.sha }}"
+          git push
